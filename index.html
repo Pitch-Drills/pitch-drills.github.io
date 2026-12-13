@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitch Drills</title>
+<meta name="claude:search" content="A soccer training app. Pick how many people you have and a difficulty, get drills with simple diagrams, take a daily solo challenge, earn points, and climb a shared leaderboard. Resembles a fitness streak tracker with a sports theme.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--text:#16241a;--mute:#5c6b60;--accent:#1f9d55;--accent-t:#fff;--line:#dfe7dc;--gold:#d99a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1812;--card:#18251d;--text:#e8f1ea;--mute:#98a99d;--accent:#3ccf7a;--accent-t:#06200f;--line:#27382d;--gold:#f0b429}}
+:root[data-theme="dark"]{--bg:#0f1812;--card:#18251d;--text:#e8f1ea;--mute:#98a99d;--accent:#3ccf7a;--accent-t:#06200f;--line:#27382d;--gold:#f0b429}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+.pts{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-weight:700;color:var(--gold)}
+nav,.chips{display:flex;gap:6px;margin-bottom:14px}
+nav button,.chips button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.chips button{padding:7px 4px;font-size:14px}
+nav button.on,.chips button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card h3{margin:0;font-size:17px}
+.card p{margin:0 0 10px;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.lv{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;border:1px solid var(--line);color:var(--mute)}
+.btn{background:var(--accent);color:var(--accent-t);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.step{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 10px}
+.step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+.step .n{font-size:40px;font-weight:800;min-width:60px;text-align:center}
+.lbl{text-align:center;color:var(--mute);margin:0 0 6px}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin:8px 0}
+.lb{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}.lb .r{width:26px;font-weight:700;color:var(--mute)}.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis}.lb.me{font-weight:700;color:var(--accent)}
+.note{font-size:13px;color:var(--mute);text-align:center}
+.dg{width:100%;height:auto;display:block;margin:8px 0}
+.pf{fill:var(--bg);stroke:var(--line)}.pa{fill:var(--accent)}.pb{fill:#e5484d}.cn{fill:#f5a524}
+.bl{fill:var(--card);stroke:var(--text);stroke-width:1.5}.ar{fill:none;stroke:var(--text);stroke-width:1.6;opacity:.7}
+.gl{fill:none;stroke:var(--text);stroke-width:2}.wl{fill:var(--mute)}
+.star{background:none;border:0;font-size:22px;cursor:pointer;color:var(--gold);padding:0 2px;line-height:1}
+nav button{font-size:14px;padding:10px 2px}
+#bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bd{text-align:center;margin:0}.bd p{margin:4px 0 8px;font-size:13px}.bi{font-size:34px}.lock{opacity:.55}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-t);padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:5;max-width:90%;text-align:center}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.st{display:flex;flex-direction:column}.st strong{font-size:18px}.st small{color:var(--mute);font-size:12px}
+.key{font-size:12px;color:var(--mute);text-align:center;margin:0 0 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#888"/></marker></defs></svg>
+<main>
+<section id="gate" class="card" style="margin-top:40px;text-align:center">
+ <div style="font-size:42px">⚽</div><h2 style="margin:6px 0">Pitch Drills</h2>
+ <p id="gmsg" style="margin:0 0 12px;color:var(--mute)">Loading your account…</p>
+ <div id="gform" hidden>
+  <input id="gname" maxlength="20" placeholder="Player name">
+  <p class="lbl">Pick your icon</p>
+  <div class="chips" id="gav"></div>
+  <button class="btn" id="gbtn" style="width:100%">Create account &amp; play</button>
+ </div>
+</section>
+<div id="app" hidden>
+<header><h1>⚽ Pitch Drills</h1><div class="pts"><span id="pts">0</span> pts</div></header>
+<nav id="nav"><button data-t="drills" class="on">Drills</button><button data-t="daily">Daily</button><button data-t="badges">Badges</button><button data-t="board">Board</button></nav>
+
+<section id="drills">
+  <p class="lbl">How many people are you with?</p>
+  <div class="step"><button id="minus" aria-label="fewer">−</button><div class="n" id="n">2</div><button id="plus" aria-label="more">+</button></div>
+  <p class="lbl" id="plabel"></p>
+  <div class="chips" id="chips"><button data-d="0">All</button><button data-d="1">Easy</button><button data-d="2">Medium</button><button data-d="3">Hard</button><button data-d="f">★ Saved</button></div>
+  <p class="key">🟢 your team · 🔴 defender · 🟠 cone · ⚪ ball · solid arrow = pass · dashed = run</p>
+  <div id="dlist"></div>
+  <button class="btn ghost" id="shuf" style="width:100%">🔀 New drills</button>
+</section>
+
+<section id="daily" hidden>
+  <div class="card"><div class="row"><h3 id="stk"></h3><span class="badge" id="best"></span></div><p class="note" id="stknote" style="text-align:left;margin:4px 0 0"></p></div>
+  <div class="card"><div class="row"><h3>Today's solo challenge</h3><span class="badge" id="dbadge">+50 pts</span></div><p id="dtext" style="margin-top:6px"></p><button class="btn" id="dbtn">Complete challenge</button></div>
+  <p class="note" id="dnote"></p>
+</section>
+
+<section id="badges" hidden>
+  <div class="card"><div class="row"><h3 id="rank"></h3><span class="badge" id="bcount"></span></div><p class="note" style="text-align:left;margin:4px 0 0">Earn badges with drills, points and streaks. Every badge pays a bonus.</p></div>
+  <div id="bgrid"></div>
+</section>
+
+<section id="board" hidden>
+  <div class="card"><strong>Your player name</strong><input id="name" maxlength="20" placeholder="e.g. Maya"><button class="btn" id="savename">Save</button></div>
+  <div class="chips" id="lbchips"><button data-p="w">Week</button><button data-p="m">Month</button><button data-p="y">Year</button><button data-p="a">All time</button></div>
+  <div class="card"><strong>Your stats</strong><div class="sg" id="mystats"></div></div>
+  <div class="card" id="lb">Loading…</div>
+  <p class="note" id="lbnote"></p>
+</section>
+</div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+// [name, description, minPlayers, maxPlayers, difficulty 1-3, diagram]
+const D=[
+["Wall Passing","Pass against a wall with alternating feet. 3 sets of 30.",1,1,1,"wall"],
+["Toe Taps","Alternate sole taps on top of the ball. 5 sets of 30 seconds.",1,1,1,"juggle"],
+["Cone Weave","Dribble through 6 cones with both feet. 8 runs.",1,1,1,"line"],
+["Juggling Ladder","Keep the ball up. Beat your best streak in 5 attempts.",1,1,1,"juggle"],
+["Weak-Foot Wall","Wall passes using only your weaker foot. 4 sets of 25.",1,1,2,"wall"],
+["Figure-8 Dribble","Dribble figure-8s around two cones, tight touches. 10 laps.",1,1,2,"line"],
+["Shooting Targets","Mark goal corners. 10 shots from the edge of the box.",1,1,2,"goal"],
+["Sprint & Turn","Dribble 10 m, sharp turn, sprint back. 6 reps.",1,1,2,"line"],
+["Dribble Speed Gates","Set cone gates. Beat your best time through all gates.",1,1,2,"line"],
+["First-Touch Wall","Hard pass at the wall, control it dead with one touch. 40 reps.",1,1,2,"wall"],
+["Wall Volleys","Throw up, volley at the wall, repeat. 3 sets of 15 each foot.",1,1,3,"wall"],
+["Curve Shots","Bend 10 shots around a cone into the far corner.",1,1,3,"goal"],
+["Free Kick Practice","Place the ball 20 m out. Score 4 of 10 over a cone wall.",1,1,3,"goal"],
+["Slalom Sprint","Dribble through 8 cones at full speed, under 15 seconds.",1,1,3,"line"],
+["Juggling Challenge","Reach 50 juggles using only thighs and feet.",1,1,3,"juggle"],
+["Pass & Move","Pass to your partner, run to a new spot, receive. 5 minutes.",2,2,1,"pair"],
+["Throw & Control","Partner throws, you control with feet then pass back. 20 each.",2,2,1,"pair"],
+["Two-Touch Passing","Pass back and forth with a strict two-touch limit. 6 minutes.",2,2,1,"pair"],
+["Head Tennis Toss","Toss, head the ball back and forth. Beat your best rally.",2,2,2,"pair"],
+["Wall Pass 1-2","Give-and-go: pass, sprint past, get it back first time. 10 each.",2,2,2,"pair"],
+["Long Ball Service","One serves long balls, the other controls and finishes. 8 each.",2,2,2,"pair"],
+["Shadow Defending","Defender mirrors the dribbler without tackling. 5 rounds.",2,2,2,"pair"],
+["1v1 Duel","Defend a small goal, then swap. First to 5 wins.",2,2,3,"goal"],
+["1v1 Finishing","Attacker beats defender and shoots in under 6 seconds.",2,2,3,"goal"],
+["Chip Challenge","Chip the ball over your partner to a target. 15 each.",2,2,3,"pair"],
+["Triangle Passing","Pass and follow your pass around three cones. 6 minutes.",3,3,1,"tri"],
+["Rotating Wall","Two pass, one plays the wall. Rotate every 2 minutes.",3,3,1,"tri"],
+["Piggy in the Middle","Keep the ball away from one defender. Swap on every steal.",3,5,2,"circle"],
+["Crossing & Finishing","Wide player crosses, others attack the box. Rotate roles.",3,6,2,"cross"],
+["Keeper Training","One in goal, others shoot from angles. Rotate every 5.",3,8,2,"goal"],
+["Third Man Run","Pass, lay off, third player runs onto it and shoots.",3,3,3,"tri"],
+["Crossbar Challenge","Take turns hitting the crossbar from 18 m. First to 3 wins.",3,12,1,"goal"],
+["Shuttle Relay","Dribble to a cone, tag the next player. Fastest team wins.",4,12,1,"relay"],
+["Square Passing","Pass around a square and follow your pass. Add a second ball.",4,6,1,"square"],
+["Small-Sided 2v2","Small goals, 4-minute rounds. Rotate teams.",4,4,2,"game"],
+["Corner Kick Practice","Rotate taking corners, attackers time runs to the box.",4,10,3,"cross"],
+["Rondo 4v1","Four pass in a circle, one defender. Two-touch limit.",5,6,2,"circle"],
+["Pressing Trigger 3v2","Two defenders win the ball and counter into goal.",5,5,3,"game"],
+["3v3 Match","Short pitch, small goals, 5-minute games.",6,6,2,"game"],
+["Possession 4v2","Keep the ball from two defenders in a 15 m square.",6,8,3,"square"],
+["Relay Dribble","Teams race through cones and pass to the next player.",6,12,2,"relay"],
+["Small-Sided 4v4","Four a side, tight pitch, 5-minute games.",8,10,3,"game"],
+["Knockout Tournament","Mini 3v3 matches, winners advance. First to 2 goals.",8,12,3,"game"],
+["Inside-Outside Taps","Tap the ball side to side with inside and outside of one foot. 4 sets of 40.",1,1,1,"juggle"],
+["Ball Rolls","Roll the ball under your sole, left then right. 5 sets of 30 seconds.",1,1,1,"juggle"],
+["Zigzag Dribble","Dribble a wide zigzag through cones using the outside of each foot. 8 runs.",1,1,1,"line"],
+["Stop & Go","Dribble, stop the ball dead on a signal, accelerate away. 10 reps.",1,1,1,"line"],
+["Heel Pulls","Pull the ball back with the sole, turn and push away. 3 sets of 15.",1,1,1,"line"],
+["Thigh Juggling","Juggle using feet and thighs only. Aim for 20 in a row.",1,1,2,"juggle"],
+["Outside-Foot Wall","Pass to the wall with the outside of your foot. 4 sets of 25.",1,1,2,"wall"],
+["Cruyff Turn Cones","Dribble to each cone and do a Cruyff turn. 6 runs.",1,1,2,"line"],
+["Step-Over Series","Step over at every cone, then burst past. 8 runs.",1,1,2,"line"],
+["Lofted Wall Passes","Chip the ball against the wall and control the bounce. 30 reps.",1,1,2,"wall"],
+["Drag-Back Dribble","Drag the ball back, turn, and sprint in the other direction. 10 reps.",1,1,2,"line"],
+["Penalty Practice","Take 10 penalties, alternating corners. Track your score.",1,1,2,"goal"],
+["Near-Post Shots","Dribble in from the wing and shoot near post. 10 shots each side.",1,1,2,"goal"],
+["Chest Control Toss","Toss the ball up, control it on your chest, then volley the drop. 20 reps.",1,1,2,"juggle"],
+["Top Corner Power Shots","Strike 10 hard shots at the top corners from 16 m.",1,1,3,"goal"],
+["Half-Volley Wall","Hit half-volleys off the wall bounce with both feet. 3 sets of 15.",1,1,3,"wall"],
+["One-Touch Wall Speed","One-touch passes at the wall as fast as possible for 60 seconds.",1,1,3,"wall"],
+["Double-Touch Juggling","Juggle with two touches per foot, switching feet. Reach 30.",1,1,3,"juggle"],
+["Speed Ladder Dribble","Quick feet through a tight cone ladder, ball under control. 8 runs.",1,1,3,"line"],
+["Dribble Clock","Cones in a circle. Dribble out and back to each, fastest time wins.",1,1,3,"line"],
+["Inside Foot Passing","Pass with the inside of your foot from 8 m. 50 each.",2,2,1,"pair"],
+["Walking Passes","Walk side by side, passing back and forth. 5 minutes.",2,2,1,"pair"],
+["Heading Practice","Partner tosses, you head it back accurately. 20 each.",2,2,1,"pair"],
+["Lofted Passing","Chip passes to your partner's feet from 15 m. 15 each.",2,2,2,"pair"],
+["Pass & Turn","Receive with your back to goal, turn, pass back. 20 reps.",2,2,2,"pair"],
+["Volley Service","Partner serves from the side, you volley at goal. 10 each.",2,2,2,"goal"],
+["Mirror Dribbling","One dribbles, the other mirrors the movement. Swap every minute.",2,2,2,"pair"],
+["Tackle Timing","Practice block tackles at half speed, then full. 10 each.",2,2,2,"pair"],
+["Touch & Sprint Race","Pass, control, then race to a cone. Best of 10.",2,2,2,"pair"],
+["Through-Ball Timing","Play weighted through balls for your partner's run. 12 each.",2,2,3,"pair"],
+["Quick-Fire One-Touch","One-touch passing as fast as you can for 60 seconds.",2,2,3,"pair"],
+["1v1 Wide Duel","Attacker starts wide and must beat the defender and shoot.",2,2,3,"goal"],
+["Disguised Passing","Look one way, pass another. Partner scores you for deception.",2,2,3,"pair"],
+["Penalty Shootout","Take turns as shooter and keeper. 5 penalties each.",2,12,2,"goal"],
+["Goalie Wars","Everyone shoots, last one to concede is the winner.",3,8,2,"goal"],
+["Triangle Rotation","Pass and follow, switching direction every minute.",3,3,2,"tri"],
+["Two-Ball Triangle","Pass two balls around the triangle without stopping.",3,3,3,"tri"],
+["Overlap Run","Winger drives inside, fullback overlaps and crosses.",3,6,2,"cross"],
+["Wall Pass Triangle","Pass to the middle player, who sets it for the third. 8 minutes.",3,3,2,"tri"],
+["Lay-Off Shooting","Pass to a teammate, take the lay-off first time and shoot.",3,6,2,"goal"],
+["Headed Finishing","Crosses from the wing, attackers head at goal. Rotate roles.",3,6,3,"cross"],
+["Passing Gates","Pass through cone gates to a teammate. 10 gates, 3 minutes.",3,6,1,"tri"],
+["Sprint Passing Chain","Continuous one-touch passes while jogging, then sprinting.",3,3,3,"tri"],
+["2v1 Counter Attack","Two attackers beat one defender and finish quickly.",3,3,2,"game"],
+["3v1 Possession","Three keep the ball from one defender in a small grid.",4,4,1,"circle"],
+["Four-Corner Passing","Pass to the next corner and follow your pass. Add a second ball.",4,8,2,"square"],
+["Gates Dribble Race","Race through cone gates. Each gate earns a point.",4,10,1,"relay"],
+["Hot Potato","Pass fast in a circle, last to touch loses a life.",4,8,1,"circle"],
+["3v2 Attack","Three attackers against two defenders toward a goal.",5,5,2,"game"],
+["Wing Play","Sprint down the wing, cross for the strikers. Rotate roles.",4,10,2,"cross"],
+["Dribble Tag","Everyone dribbles inside a grid and tries to knock others' balls out.",4,12,1,"relay"],
+["Switch the Play","Move the ball side to side to pull defenders, then go forward.",6,8,3,"square"],
+["5v2 Rondo","Five keep the ball from two defenders. Swap on every steal.",7,7,2,"circle"],
+["6v3 Possession","Larger grid, six against three. Count 10 passes for a point.",9,9,3,"circle"],
+["End-Zone Game","Score by dribbling or passing the ball into the opposing end zone.",6,10,2,"game"],
+["Counter-Attack 4v3","Win the ball and break quickly. Four attackers, three defenders.",7,7,3,"game"],
+["Four Goals Game","Two teams, four small goals. Attack any open goal.",8,12,2,"game"],
+["Target Man","Play to a target player, get the lay-off, then shoot.",4,6,2,"cross"],
+["Crossing Race","Teams race to score from crosses. Points for goals and headers.",4,8,2,"cross"],
+["Header Volley Game","Score only with headers or volleys from crosses.",4,10,3,"cross"],
+["Zone Defending 4v4","Defenders hold their zones and shift as the ball moves.",8,8,3,"game"],
+["Pass Relay","Pass and sprint to the back of the line. Team with most passes wins.",4,12,2,"relay"],
+["Goal Frenzy 5v5","Fast 5v5 with small goals. 6-minute halves.",10,10,3,"game"],
+["Free Kick Wall","Take turns on free kicks, others form the wall. Track goals.",4,8,3,"goal"]
+];
+const LV=["","Easy","Medium","Hard"];
+const DAILY=["Do 100 juggles in total (any number of attempts).","Dribble through 5 cones in under 12 seconds.","Hit the crossbar or post 3 times from outside the box.","Do 50 inside-foot wall passes without a miss.","Do 20 sole rolls on each foot, then 20 cuts.","Take 20 penalties and score at least 14.","Use only your weaker foot for 5 minutes.","Do 30 seconds of fast footwork, 5 rounds.","Do 40 one-touch wall passes with each foot.","Do 60 seconds of toe taps, then 60 seconds of sole rolls.","Take 15 shots at the corners from the edge of the box.","Dribble a figure-8 around two cones 10 times.","Do 25 thigh-and-foot juggles in one attempt.","Do 20 drag-backs and 20 cruyff turns.","Chip the ball into a target 10 times from 8 m.","Sprint with the ball 10 times over 15 m, under 4 seconds each.","Do 30 lofted wall passes and control each bounce.","Score 5 curved shots into the far corner.","Do 100 inside-outside taps without losing control.","Do 15 minutes of freestyle ball work, trying a new move."];
+
+// diagram helpers
+const sv=i=>`<svg viewBox="0 0 200 110" class="dg" role="img" aria-label="Drill diagram"><rect x="1" y="1" width="198" height="108" rx="8" class="pf"/>${i}</svg>`;
+const C=(x,y)=>`<path d="M${x-5} ${y+4}h10l-5-9z" class="cn"/>`;
+const P=(x,y,t="a")=>`<circle cx="${x}" cy="${y}" r="6" class="p${t}"/>`;
+const B=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" class="bl"/>`;
+const A=(a,b,c,d,s)=>`<path d="M${a} ${b}L${c} ${d}" class="ar"${s?' stroke-dasharray="4 3"':''} marker-end="url(#ah)"/>`;
+const G=(x,y)=>`<rect x="${x}" y="${y}" width="50" height="9" class="gl"/>`;
+const lp=p=>p.map((a,i)=>{const q=p[(i+1)%p.length],dx=q[0]-a[0],dy=q[1]-a[1],l=Math.hypot(dx,dy),u=[dx/l*10,dy/l*10];return A(a[0]+u[0],a[1]+u[1],q[0]-u[0],q[1]-u[1])}).join("");
+const pl=(p,t)=>p.map(a=>P(a[0],a[1],t)).join("");
+const SQ=[[50,22],[150,22],[150,88],[50,88]],TR=[[100,20],[45,88],[155,88]],CI=[[100,14],[150,55],[100,96],[50,55]];
+const DG={
+line:()=>sv([45,75,105,135,165].map(x=>C(x,55)).join("")+P(15,55)+'<path d="M22 55L45 36L75 74L105 36L135 74L165 38L192 55" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/>'),
+wall:()=>sv('<rect x="172" y="10" width="8" height="90" class="wl"/>'+P(45,55)+B(65,55)+A(76,48,166,48)+A(166,64,76,64,1)),
+pair:()=>sv(P(35,55)+P(165,55)+B(55,55)+A(66,47,134,47)+A(134,63,66,63)+A(35,40,35,15,1)),
+tri:()=>sv(pl(TR)+lp(TR)+TR.map(a=>C(a[0]+12,a[1]+2)).join("")),
+circle:()=>sv(pl(CI)+P(100,55,"b")+lp(CI)),
+square:()=>sv(SQ.map(a=>C(a[0]-12,a[1]-2)).join("")+pl(SQ)+lp(SQ)+P(100,55,"b")),
+goal:()=>sv(G(75,4)+P(100,94)+B(100,80)+A(100,74,82,18)+A(100,74,118,18,1)+C(80,30)+C(120,30)),
+relay:()=>sv(P(15,30)+P(15,80)+[95,180].map(x=>C(x,30)+C(x,80)).join("")+A(26,30,170,30,1)+A(26,80,170,80,1)),
+cross:()=>sv(G(75,4)+P(185,72)+B(170,72)+A(164,68,118,38)+P(92,35)+P(124,44)+P(105,24,"b")+A(92,48,92,24,1)),
+game:()=>sv('<rect x="2" y="38" width="6" height="34" class="gl"/><rect x="192" y="38" width="6" height="34" class="gl"/><path d="M100 4V106" class="ar" stroke-dasharray="2 4"/>'+pl([[55,30],[55,80],[85,55]])+pl([[145,30],[145,80],[115,55]],"b")+B(100,55)+A(92,55,65,30,1)),
+juggle:()=>sv(P(100,82)+B(100,22)+A(100,60,100,34,1)+'<path d="M40 100H160" class="ar" stroke-dasharray="1 4"/>')
+};
+
+const $=id=>document.getElementById(id);
+let S={name:"",points:0,drills:0,daily:"",players:2,diff:0,id:null,streak:0,best:0,favs:[],showFav:false,badges:[],hardN:0,per:{},avatar:"⚽"};
+try{const r=localStorage.getItem("pd");if(r)Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("pd",JSON.stringify(S))}catch(e){}};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ds(new Date());
+let db=null,done=new Set(),cur=[];
+
+function tab(t){for(const s of["drills","daily","badges","board"])$(s).hidden=s!==t;
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="badges")renderBadges();if(t==="board")renderBoard()}
+$("nav").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+function pick(){const n=S.players;
+ if(S.showFav){cur=D.filter(d=>S.favs.includes(d[0]));done=new Set();return renderDrills()}
+ const pool=D.filter(d=>n>=d[2]&&n<=d[3]&&(!S.diff||d[4]===S.diff));
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ cur=pool.slice(0,4);done=new Set();renderDrills()}
+function renderDrills(){$("n").textContent=S.players;
+ $("plabel").textContent=S.players===1?"Solo session":S.players+" players";
+ document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.d==="f"?S.showFav:!S.showFav&&+b.dataset.d===S.diff));
+ const box=$("dlist");box.textContent="";
+ if(!cur.length){const p=document.createElement("p");p.className="note";p.textContent=S.showFav?"No saved drills yet. Tap ☆ on any drill to save it.":"No drills at this level for this group size. Try another difficulty.";box.append(p)}
+ cur.forEach((d,i)=>{const pts=d[4]*10;const c=document.createElement("div");c.className="card";
+  const r=document.createElement("div");r.className="row";
+  const h=document.createElement("h3");h.textContent=d[0];
+  const rt=document.createElement("span");rt.className="row";
+  const lv=document.createElement("span");lv.className="lv";lv.textContent=LV[d[4]];
+  const b=document.createElement("span");b.className="badge";b.textContent="+"+pts;
+  const fv=S.favs.includes(d[0]);const st=document.createElement("button");st.className="star";st.textContent=fv?"★":"☆";st.setAttribute("aria-label",fv?"Remove from saved":"Save drill");
+  st.onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==d[0]):S.favs.concat(d[0]);save();chk();if(S.showFav){cur=cur.filter(x=>S.favs.includes(x[0]));done=new Set()}renderDrills()};
+  rt.append(lv,b,st);r.append(h,rt);
+  const g=document.createElement("div");g.innerHTML=DG[d[5]]();
+  const p=document.createElement("p");p.textContent=S.showFav?d[1]+" ("+(d[2]===d[3]?d[2]:d[2]+"–"+d[3])+" players)":d[1];
+  const btn=document.createElement("button");btn.className="btn";
+  btn.disabled=done.has(i);btn.textContent=done.has(i)?"Done ✓":"Mark done";
+  btn.onclick=()=>{done.add(i);award(pts,d[4]);renderDrills()};
+  c.append(r,g,p,btn);box.append(c)});
+ $("pts").textContent=S.points}
+$("minus").onclick=()=>{if(S.players>1){S.players--;save();pick()}};
+$("plus").onclick=()=>{if(S.players<12){S.players++;save();pick()}};
+$("chips").onclick=e=>{const v=e.target.dataset.d;if(v===undefined)return;if(v==="f")S.showFav=!S.showFav;else{S.diff=+v;S.showFav=false}save();pick()};
+$("shuf").onclick=pick;
+
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ds(d)};
+const cs=()=>S.daily===today()||S.daily===yday()?S.streak:0;
+function renderDaily(){$("dtext").textContent=DAILY[Number(today().split("-").join(""))%DAILY.length];
+ const ok=S.daily===today(),c=cs();
+ $("stk").textContent="🔥 "+c+"-day streak";$("best").textContent="Best: "+S.best;
+ $("stknote").textContent=ok?"Nice work. Keep it going tomorrow!":c?"Finish today's challenge to reach "+(c+1)+" days.":"Complete today's challenge to start a streak.";
+ $("dbadge").textContent=ok?"Done ✓":"+"+(50+Math.min(c,6)*5)+" pts";
+ $("dbtn").disabled=ok;$("dbtn").textContent=ok?"Completed today ✓":"Complete challenge";
+ $("dnote").textContent=ok?"Come back tomorrow for a new challenge.":"One new challenge every day. Streak bonus: +5 pts per streak day, up to +30."}
+$("dbtn").onclick=()=>{if(S.daily!==today()){S.streak=S.daily===yday()?S.streak+1:1;S.best=Math.max(S.best,S.streak);S.daily=today();award(50+Math.min(S.streak-1,6)*5);renderDaily()}};
+
+const BG=[
+["first","👟","First Kick","Complete your first drill.",()=>S.drills,1,5],
+["d10","⚽","Getting Going","Complete 10 drills.",()=>S.drills,10,20],
+["d25","🔥","On a Roll","Complete 25 drills.",()=>S.drills,25,30],
+["d50","🏅","Dedicated","Complete 50 drills.",()=>S.drills,50,50],
+["d100","🏆","Century","Complete 100 drills.",()=>S.drills,100,100],
+["d250","👑","Legend","Complete 250 drills.",()=>S.drills,250,200],
+["p100","💯","100 Club","Earn 100 points.",()=>S.points,100,10],
+["p500","💎","Diamond Feet","Earn 500 points.",()=>S.points,500,40],
+["p1000","🌟","Superstar","Earn 1,000 points.",()=>S.points,1000,80],
+["h10","💪","Tough Cookie","Complete 10 hard drills.",()=>S.hardN,10,50],
+["s3","📅","3-Day Streak","Hit a 3-day daily streak.",()=>S.best,3,15],
+["s7","🔥","Week Warrior","Hit a 7-day streak.",()=>S.best,7,40],
+["s30","🚀","Month Master","Hit a 30-day streak.",()=>S.best,30,150],
+["fav5","⭐","Collector","Save 5 drills.",()=>S.favs.length,5,10]
+];
+const RK=[[0,"Rookie"],[100,"Amateur"],[300,"Semi-Pro"],[700,"Pro"],[1500,"Captain"],[3000,"Legend"]];
+const rank=p=>{let r=RK[0];for(const x of RK)if(p>=x[0])r=x;return r};
+let tt;function toast(g){const t=$("toast");t.textContent="";g.forEach(b=>{const d=document.createElement("div");d.textContent=b[1]+" Badge unlocked: "+b[2]+" (+"+b[6]+" pts)";t.append(d)});t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},4500)}
+function chk(){const got=[];let a=true;while(a){a=false;for(const b of BG)if(!S.badges.includes(b[0])&&b[4]()>=b[5]){S.badges.push(b[0]);addP(b[6],0);got.push(b);a=true}}
+ if(got.length){save();$("pts").textContent=S.points;sync();toast(got)}}
+function renderBadges(){const box=$("bgrid");box.textContent="";const r=rank(S.points),nx=RK.find(x=>x[0]>S.points);
+ $("rank").textContent="🎖️ "+r[1]+(nx?" · "+(nx[0]-S.points)+" pts to "+nx[1]:" · Top rank!");
+ $("bcount").textContent=S.badges.length+" / "+BG.length;
+ BG.forEach(b=>{const e=S.badges.includes(b[0]);const c=document.createElement("div");c.className="card bd"+(e?"":" lock");
+  const i=document.createElement("div");i.className="bi";i.textContent=e?b[1]:"🔒";
+  const n=document.createElement("strong");n.textContent=b[2];
+  const d=document.createElement("p");d.textContent=b[3];
+  const m=document.createElement("span");m.className="badge";m.textContent=e?"Earned +"+b[6]+" pts":Math.min(b[4](),b[5])+" / "+b[5]+" · +"+b[6]+" pts";
+  c.append(i,n,d,m);box.append(c)})}
+function award(p,l){S.drills++;addP(p,1);if(l===3)S.hardN++;save();$("pts").textContent=S.points;sync();chk()}
+async function sync(){if(!db||!S.id||!S.name||!acct)return;
+ try{await db.doc("leaderboard/"+S.id).set(rec())}catch(e){}}
+
+let rows=[];
+function renderBoard(){renderStats();$("name").value=S.name;
+ const box=$("lb");box.textContent="";
+ const list=rows.map(r=>({...r,sp:val(r)})).filter(r=>r.sp>0).sort((a,b)=>b.sp-a.sp).slice(0,20);
+ if(!db){$("lbnote").textContent="Shared leaderboard isn't available here, so only your own score shows.";
+  if(S.name&&val(S)>0)list.push({id:"me",name:S.name,points:S.points,sp:val(S)})}
+ else $("lbnote").textContent=S.name?PN[lbp]:"Save a name to appear on the leaderboard.";
+ if(!list.length){box.textContent="No scores for this period yet. Do a drill!";return}
+ list.forEach((r,i)=>{const d=document.createElement("div");d.className="lb"+(r.id===S.id||r.id==="me"?" me":"");
+  const a=document.createElement("span");a.className="r";a.textContent=i+1;
+  const b=document.createElement("span");b.className="nm";b.textContent=(r.avatar||"⚽")+" "+r.name+" · "+rank(r.points)[1];
+  const c=document.createElement("span");c.textContent=r.sp+" pts";
+  d.append(a,b,c);box.append(d)})}
+let acct=false,gav="⚽";
+const rec=()=>({name:S.name,avatar:S.avatar||"⚽",points:S.points,drills:S.drills,per:S.per||{},prog:{streak:S.streak,best:S.best,daily:S.daily||"",favs:S.favs,badges:S.badges,hardN:S.hardN}});
+function show(){acct=true;$("gate").hidden=true;$("app").hidden=false;pick();renderDaily();chk();sync()}
+async function login(){let r=null,err=false;
+ try{const s=await db.doc("leaderboard/"+S.id).get();if(s&&s.exists)r=s.data();else if(s&&s.metadata&&s.metadata.fromCache)err=true}catch(e){err=true}
+ if(err){$("gmsg").textContent="Couldn't load your account. Please reload the page.";return}
+ if(r&&r.name){S.name=r.name;S.avatar=r.avatar||"⚽";if((r.points||0)>=S.points&&r.prog){Object.assign(S,r.prog);S.points=r.points;S.drills=r.drills||0;S.per=r.per||{}}save();show();return}
+ $("gname").value=S.name||"";$("gmsg").textContent="Create your free player account to save your progress and join the leaderboard.";$("gform").hidden=false}
+$("gbtn").onclick=async()=>{const v=$("gname").value.trim();if(!v)return;S.name=v;S.avatar=gav;save();if(!db){show();return}
+ try{await db.doc("leaderboard/"+S.id).set(rec());show()}catch(e){S.name="";$("gmsg").textContent="Couldn't create your account. You may need contributor access: ask the owner to share this with you as a contributor."}};
+["⚽","🥅","🧤","👟","🦁","🐯"].forEach((a,i)=>{const b=document.createElement("button");b.textContent=a;if(!i)b.className="on";b.onclick=()=>{gav=a;[...$("gav").children].forEach(x=>x.classList.toggle("on",x===b))};$("gav").append(b)});
+let lbp="w";
+const PN={w:"Weekly board resets every Monday.",m:"Monthly board resets on the 1st.",y:"Yearly board resets on January 1.",a:"All-time points."};
+const PL=[["w","Week"],["m","Month"],["y","Year"],["a","All time"]];
+const PK=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);const t=today();return{w:ds(d),m:t.slice(0,7),y:t.slice(0,4)}};
+function addP(p,dr){const k=PK();for(const f of["w","m","y"]){let o=S.per[f];if(!o||o.k!==k[f])o=S.per[f]={k:k[f],p:0,d:0};o.p+=p;o.d+=dr}S.points+=p}
+const cv=(r,f)=>f==="a"?{p:r.points||0,d:r.drills||0}:(r.per&&r.per[f]&&r.per[f].k===PK()[f]?r.per[f]:{p:0,d:0});
+const val=r=>cv(r,lbp).p;
+function renderStats(){const b=$("mystats");b.textContent="";
+ PL.forEach(([f,n])=>{const c=cv(S,f),d=document.createElement("div");d.className="st";
+  const a=document.createElement("small");a.textContent=n;const p=document.createElement("strong");p.textContent=c.p;
+  const s=document.createElement("small");s.textContent=c.d+" drills";d.append(a,p,s);b.append(d)});
+ document.querySelectorAll("#lbchips button").forEach(x=>x.classList.toggle("on",x.dataset.p===lbp))}
+$("lbchips").onclick=e=>{const p=e.target.dataset.p;if(p){lbp=p;renderBoard()}};
+$("savename").onclick=()=>{const v=$("name").value.trim();if(!v)return;S.name=v;save();sync();renderBoard()};
+
+(async()=>{try{
+ const user=await claude.use("user");const dbn=await claude.use("db");
+ if(dbn&&user){db=dbn;S.id=await user.id();save();await login();
+  dbn.collection("leaderboard").onSnapshot(snap=>{rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+   if(!$("board").hidden)renderBoard()},()=>{});
+  sync();if(!$("board").hidden)renderBoard()}
+}catch(e){}})();
+
+if(typeof claude==="undefined"){if(S.name)show();else{$("gmsg").textContent="Create your player profile to start. Your progress is saved on this device.";$("gform").hidden=false}}
+setTimeout(()=>{if($("app").hidden&&$("gform").hidden&&$("gmsg").textContent.startsWith("Loading"))$("gmsg").textContent="Couldn't verify your account. Sign in to Claude, then reopen this page to play."},8000);
+</script>
+</body>
+</html>
