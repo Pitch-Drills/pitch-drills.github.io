@@ -1,0 +1,20 @@
+Your screenshot shows the live site still has the old diagrams, because the earlier update was never uploaded there. I'm redoing the diagrams now so each drill looks different, then I'll check that none repeat.
+
+All 107 drills now draw a different diagram, with none repeated. I'm checking a sample visually before publishing.
+
+Every drill now has its own diagram. I checked all 107 programmatically and none of them match another. The updated Claude link is here: https://claude.ai/artifact/32h6sQXhMq45hRaiULxCqh
+
+**Your GitHub site is still on the old diagrams.** Your screenshot shows the original plain goal diagram, with no goalkeeper, labels or field markings. I've sent updates since then, but the new `index.html` was never uploaded there. To fix it:
+1. Open your `pitch-drills` repository.
+2. Click **Add file, then Upload files**.
+3. Upload the new `index.html`.
+4. Click **Commit changes**.
+
+The site updates within a minute or two. If it still looks old, refresh the page.
+
+**What's different now:**
+- **Different scenes:** Each drill is drawn for what it actually is. 1v1 Duel, Finishing and Wide Duel each have their own layout. Wall Pass 1-2 shows the run around a defender, and Third Man Run shows the third player's run. Mirror Dribbling shows two mirrored paths. Free Kick Practice uses a cone wall, and Free Kick Wall uses a wall of defenders.
+- **More detail:** Distances like "10 m" appear, along with numbered steps, labels such as "weak foot only", "STOP" markers on Stop & Go, stopwatch icons on timed drills, a ladder with step targets for Juggling Ladder, and a bracket for Knockout Tournament.
+- **Variety:** Each drill's cone count, spacing and distances differ slightly, so drills of the same kind don't look the same.
+
+The diagrams are still simple top-down sketches, so they show where to stand and move more than every detail of a drill. If any diagram still doesn't match its drill, tell me the drill name and I'll fix it.
