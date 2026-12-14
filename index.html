@@ -47,12 +47,14 @@ nav button{font-size:14px;padding:10px 2px}
 #bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bd{text-align:center;margin:0}.bd p{margin:4px 0 8px;font-size:13px}.bi{font-size:34px}.lock{opacity:.55}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-t);padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:5;max-width:90%;text-align:center}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.st{display:flex;flex-direction:column}.st strong{font-size:18px}.st small{color:var(--mute);font-size:12px}
+.gr0{fill:var(--accent);opacity:.1}.gr1{fill:var(--accent);opacity:.03}.mk{fill:none;stroke:var(--mute);stroke-width:1;opacity:.55}.mk2{fill:none;stroke:var(--mute);stroke-width:1;opacity:.7}.tg{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:3 2}.nm{fill:var(--gold)}.nt{font:700 6.5px system-ui,sans-serif;fill:#1b1b1b;text-anchor:middle;dominant-baseline:central}.pl{font:700 6px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}.pla{fill:var(--accent-t)}.plb{fill:#fff}.tm{font:600 6.5px system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.tx{font:700 6.5px system-ui,sans-serif;fill:var(--text);text-anchor:middle}
+.ez{fill:var(--gold);opacity:.15}
 .key{font-size:12px;color:var(--mute);text-align:center;margin:0 0 10px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#888"/></marker></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cp"><rect x="1" y="1" width="198" height="108" rx="8"/></clipPath><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#888"/></marker></defs></svg>
 <main>
 <section id="gate" class="card" style="margin-top:40px;text-align:center">
  <div style="font-size:42px">⚽</div><h2 style="margin:6px 0">Pitch Drills</h2>
@@ -73,7 +75,7 @@ nav button{font-size:14px;padding:10px 2px}
   <div class="step"><button id="minus" aria-label="fewer">−</button><div class="n" id="n">2</div><button id="plus" aria-label="more">+</button></div>
   <p class="lbl" id="plabel"></p>
   <div class="chips" id="chips"><button data-d="0">All</button><button data-d="1">Easy</button><button data-d="2">Medium</button><button data-d="3">Hard</button><button data-d="f">★ Saved</button></div>
-  <p class="key">🟢 your team · 🔴 defender · 🟠 cone · ⚪ ball · solid arrow = pass · dashed = run</p>
+  <p class="key">🟢 your team · 🔴 defender · 🟠 cone · ⚪ ball · solid arrow = pass · dashed = run · yellow number = step order</p>
   <div id="dlist"></div>
   <button class="btn ghost" id="shuf" style="width:100%">🔀 New drills</button>
 </section>
@@ -237,6 +239,138 @@ game:()=>sv('<rect x="2" y="38" width="6" height="34" class="gl"/><rect x="192" 
 juggle:()=>sv(P(100,82)+B(100,22)+A(100,60,100,34,1)+'<path d="M40 100H160" class="ar" stroke-dasharray="1 4"/>')
 };
 
+const MK={box:'<g class="mk"><rect x="60" y="1" width="80" height="30"/><rect x="80" y="1" width="40" height="12"/><path d="M84.4 31A18 18 0 0 0 115.6 31"/><circle cx="100" cy="22" r="1.3"/></g>',half:'<g class="mk"><path d="M100 1V109"/><circle cx="100" cy="55" r="16"/></g>'};
+const sv2=(i,m)=>'<svg viewBox="0 0 200 110" class="dg" role="img" aria-label="Drill diagram"><rect x="1" y="1" width="198" height="108" rx="8" class="pf"/><g clip-path="url(#cp)">'+[0,1,2,3,4].map(k=>`<rect x="${1+k*39.6}" y="1" width="39.6" height="108" class="gr${k%2}"/>`).join("")+'</g>'+(MK[m]||"")+i+'</svg>';
+const PLY=(x,y,t,l)=>P(x,y,t)+(l?`<text x="${x}" y="${y}" class="pl pl${t}">${l}</text>`:"");
+const N=(x,y,k)=>`<circle cx="${x}" cy="${y}" r="4.6" class="nm"/><text x="${x}" y="${y}" class="nt">${k}</text>`;
+const T=(x,y,s,c)=>`<text x="${x}" y="${y}" class="${c||"tm"}">${s}</text>`;
+const DM=(a,b,y,s)=>`<path d="M${a} ${y}H${b}M${a} ${y-3}V${y+3}M${b} ${y-3}V${y+3}" class="mk2"/>`+T((a+b)/2,y-3,s);
+const QA=(a,b,c,d,e,f,s)=>`<path d="M${a} ${b}Q${c} ${d} ${e} ${f}" class="ar"${s?' stroke-dasharray="4 3"':''} marker-end="url(#ah)"/>`;
+const ar=(p,q,s)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;return A(p[0]+dx/l*9,p[1]+dy/l*9,q[0]-dx/l*9,q[1]-dy/l*9,s)};
+const lp2=p=>p.map((a,i)=>{const q=p[(i+1)%p.length],mx=(a[0]+q[0])/2,my=(a[1]+q[1])/2,vx=mx-100,vy=my-55,l=Math.hypot(vx,vy)||1;return ar(a,q)+N(mx+vx/l*9,my+vy/l*9,i+1)}).join("");
+const plr=(p,t,L)=>p.map((a,i)=>PLY(a[0],a[1],t,L?L[i]:"")).join("");
+const V={"Figure-8 Dribble":"fig8","Speed Ladder Dribble":"lad","Dribble Clock":"clk","Sprint & Turn":"trn","Drag-Back Dribble":"trn","Heel Pulls":"trn","Cruyff Turn Cones":"trn"};
+const RG=a=>Array.from({length:a},(_,i)=>{const t=-Math.PI/2+i*2*Math.PI/a;return[100+Math.cos(t)*40,55+Math.sin(t)*40]});
+const ys=k=>k===1?[55]:Array.from({length:k},(_,i)=>20+i*70/(k-1));
+const H=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+const R=(n,i)=>{let x=(H(n)+i*2654435761)>>>0;x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};
+const rg=(n,i,a,b)=>Math.round(a+R(n,i)*(b-a));
+const ST=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="7" class="mk2"/><path d="M${x} ${y}V${y-4}M${x} ${y}l3 1" class="mk2"/>`+T(x,y+14,s);
+const CAP={"Piggy in the Middle":"Swap on every steal","Rondo 4v1":"Two-touch limit","3v1 Possession":"3 passes = 1 point","Hot Potato":"Last to touch loses a life","5v2 Rondo":"Swap on every steal","6v3 Possession":"10 passes = 1 point","Four-Corner Passing":"Add a second ball","Square Passing":"Pass and follow","Possession 4v2":"10 passes = 1 point","Switch the Play":"Pull defenders, then switch","Shuttle Relay":"Tag the next player","Gates Dribble Race":"1 point per gate","Dribble Tag":"Knock others' balls out","Pass Relay":"Pass, then sprint to the back","Relay Dribble":"Dribble, then pass on","Small-Sided 2v2":"4-minute rounds","2v1 Counter Attack":"Two beat one, finish fast","3v3 Match":"5-minute games","3v2 Attack":"Three attack two","Pressing Trigger 3v2":"Win it, counter fast","Small-Sided 4v4":"Tight pitch, 5-min games","Counter-Attack 4v3":"Win it, break quickly","Zone Defending 4v4":"Hold your zones","Goal Frenzy 5v5":"6-minute halves","Knockout Tournament":"Winners advance","End-Zone Game":"Score in the end zone","Four Goals Game":"Attack any open goal"};
+const cap=n=>CAP[n]?T(100,106,CAP[n]):"";
+const RG2=(a,r,o)=>Array.from({length:a},(_,i)=>{const t=o-Math.PI/2+i*2*Math.PI/a;return[100+Math.cos(t)*r,55+Math.sin(t)*r*.95]});
+Object.assign(DG,{
+line:n=>{const v=V[n],k=/Slalom/.test(n)?8:rg(n,1,4,7),sp=125/(k-1),am=rg(n,2,12,22),px=i=>40+i*sp,cs=Array.from({length:k},(_,i)=>i);
+ const zg=f=>'<path d="M22 55'+cs.map(i=>`L${px(i)} ${f(i)}`).join("")+'L185 55" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/>';
+ if(v==="fig8")return sv2(C(78,55)+C(122,55)+P(100,55)+'<path d="M100 55C112 28 148 28 148 55C148 82 112 82 100 55C88 28 52 28 52 55C52 82 88 82 100 55" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/>'+N(130,30,1)+N(70,30,2)+T(100,104,"Tight touches, both feet"));
+ if(v==="lad"){let r="";for(let i=0;i<9;i++)r+=`<path d="M${40+i*15} 42V68" class="mk2"/>`;return sv2(r+'<path d="M40 42H160M40 68H160" class="mk2"/>'+P(18,55)+A(28,55,172,55,1)+N(70,30,1)+N(140,30,2)+T(100,86,"One foot in every box, then sprint out")+DM(40,160,104,"9 boxes"))}
+ if(v==="clk"){let r="";for(let i=0;i<8;i++){const a=i*Math.PI/4,s=Math.sin(a),c=Math.cos(a);r+=C(100+s*36,55-c*36)+T(100+s*49,55-c*46+2,i+1,"tx")}return sv2(r+P(100,55)+A(97,47,97,26)+A(103,26,103,47,1)+T(30,12,"Out and back"))}
+ if(v==="trn"){const b=P(20,50)+DM(20,134,104,"10 m");
+  if(/Sprint/.test(n))return sv2(C(134,62)+b+A(30,50,122,50)+QA(124,50,162,62,124,74)+A(124,74,30,74,1)+N(76,41,1)+N(154,62,2)+N(76,83,3));
+  if(/Drag/.test(n))return sv2(C(112,56)+b+A(30,50,100,50)+A(104,62,80,62,1)+T(92,74,"drag back")+A(78,86,176,86)+N(64,41,1)+N(92,54,2)+N(130,78,3));
+  if(/Heel/.test(n))return sv2([60,100,140].map(x=>C(x,50)+QA(x-9,60,x,86,x+9,60,1)+T(x,98,"pull","tx")).join("")+b);
+  return sv2([80,140].map(x=>C(x,55)+'<circle cx="'+x+'" cy="55" r="15" class="mk2" stroke-dasharray="3 3"/>').join("")+b+A(30,50,60,50)+A(96,50,124,50)+N(45,40,1)+N(110,36,2)+T(100,92,"Cruyff turn at each cone"))}
+ if(v==="zig")return sv2(cs.map(i=>C(px(i),i%2?72:38)).join("")+P(16,55)+zg(i=>i%2?46:64)+N(16,36,1)+N(100,92,2)+T(100,106,"Outside of the foot"));
+ if(v==="gate"){const g=[0,1,2,3].map(i=>50+i*34);return sv2(g.map((x,i)=>C(x,45)+C(x,65)+N(x,32,i+1)).join("")+P(16,55)+A(24,55,186,55,1)+ST(170,88,"best time"))}
+ if(v==="stop")return sv2('<rect x="62" y="44" width="18" height="22" rx="3" fill="#e5484d"/><rect x="120" y="44" width="18" height="22" rx="3" fill="#e5484d"/>'+T(71,57,"STOP","plb")+T(129,57,"STOP","plb")+P(16,55)+A(26,55,58,55)+A(84,55,116,55,1)+A(142,55,184,55)+N(40,44,1)+N(100,44,2)+N(164,44,3)+T(100,92,"Freeze the ball on the signal"));
+ if(v==="step")return sv2(cs.map(i=>C(px(i),55)+`<ellipse cx="${px(i)}" cy="${55+(i%2?am:-am)}" rx="8" ry="5" class="mk2"/>`).join("")+P(16,55)+zg(i=>55+(i%2?am:-am))+N(16,36,1)+T(100,106,"Step-over at every cone"));
+ return sv2(cs.map(i=>C(px(i),55)).join("")+P(16,55)+zg(i=>55+(i%2?am:-am))+N(16,36,1)+N(100,22,2)+A(180,80,22,80,1)+N(100,91,3)+DM(px(0),px(k-1),106,rg(n,3,6,14)+" m")+(/Slalom/.test(n)?ST(172,26,"< 15 s"):""))},
+wall:n=>{const d=rg(n,1,34,66),e=d+22;let b='<rect x="172" y="8" width="10" height="94" class="wl"/>';for(let k=1;k<8;k++)b+=`<path d="M172 ${8+k*11.7}H182" class="mk2"/>`;b+='<rect x="162" y="38" width="20" height="30" class="tg"/>';let m;
+ if(/Half/.test(n))m=QA(e,56,(e+118)/2,0,118,66)+'<path d="M113 62l10 8M123 62l-10 8" class="ar"/>'+QA(124,64,145,24,160,46)+N(80,22,1)+N(138,28,2)+T(118,84,"bounce");
+ else if(/Volley|Lofted/.test(n))m=QA(e,56,110,4,160,48)+QA(160,62,112,34,e+4,72,1)+N(112,22,1)+N(114,58,2);
+ else if(/First/.test(n))m=A(e,54,158,54)+A(158,66,e+30,66,1)+`<circle cx="${e+30}" cy="68" r="3" class="tg"/>`+T(e+30,82,"dead touch")+N(110,45,1)+N(110,77,2);
+ else if(/Outside/.test(n))m=QA(e,56,(e+158)/2,26,158,48)+QA(158,62,(e+158)/2,92,e,68,1)+N(110,34,1)+N(110,84,2)+T(d,40,"outside foot");
+ else if(/One-Touch/.test(n))m=[46,54,62].map((y,i)=>A(e,y,158,y,i%2)).join("")+ST(110,24,"60 s");
+ else if(/Weak/.test(n))m=A(e,54,158,54)+A(158,66,e,66,1)+N(110,45,1)+N(110,77,2)+T(d,40,"weak foot only");
+ else m=A(e,54,158,54)+A(158,66,e,66,1)+N(110,45,1)+N(110,77,2);
+ return sv2(b+P(d,60)+B(d+14,62)+m+DM(d,172,102,Math.round((172-d)/9)+" m"))},
+pair:n=>{const a=PLY(35,60,"a","A"),b=PLY(165,60,"a","B"),dm=DM(35,165,106,"10 m");let s;
+ if(/^Pass & Move/.test(n))s=PLY(35,64,"a","A")+b+B(47,60)+'<circle cx="35" cy="16" r="6" class="pa" opacity=".3"/>'+A(48,56,152,56)+A(35,52,35,26,1)+A(156,50,46,20)+N(100,47,1)+N(35,38,2)+N(104,30,3)+dm;
+ else if(/Throw/.test(n))s=a+b+'<circle cx="35" cy="60" r="12" class="tg"/>'+QA(155,52,100,-6,50,52,1)+T(160,40,"throw")+T(35,84,"control")+A(48,68,152,68)+N(100,18,1)+N(100,60,2)+dm;
+ else if(/Two-Touch/.test(n))s=a+b+B(44,60)+A(46,50,62,50,1)+A(66,50,80,50,1)+A(84,56,152,56)+N(54,40,1)+N(74,40,2)+N(120,47,3)+T(100,92,"Two touches, then pass")+dm;
+ else if(/Head Tennis/.test(n))s=a+b+'<path d="M100 40V92" class="mk2"/>'+T(100,36,"net")+QA(45,52,100,-8,155,52)+QA(155,68,100,28,45,68,1)+B(100,21)+N(100,10,1)+N(100,50,2);
+ else if(/Heading/.test(n))s=a+b+QA(155,50,100,-6,50,50,1)+T(160,38,"toss")+A(48,68,152,68)+N(100,16,1)+N(100,60,2)+T(35,84,"head it back")+dm;
+ else if(/1-2/.test(n))s=PLY(40,84,"a","A")+PLY(100,26,"a","B")+PLY(100,70,"b","D")+B(52,82)+A(48,76,92,32)+QA(46,92,130,106,150,52,1)+A(106,32,142,46)+N(66,50,1)+N(120,98,2)+N(132,32,3);
+ else if(/Long Ball/.test(n))s=PLY(18,60,"a","A")+PLY(182,60,"a","B")+B(30,58)+QA(30,54,100,-10,176,56)+N(100,10,1)+A(182,72,182,92,1)+DM(18,182,106,"30 m");
+ else if(/Shadow/.test(n))s=PLY(60,44,"a","A")+B(73,44)+A(82,44,150,44)+PLY(52,72,"b","D")+A(62,72,130,72,1)+N(116,34,1)+N(96,83,2)+T(100,22,"Defender stays goal-side");
+ else if(/Inside Foot/.test(n))s=a+b+C(100,46)+C(100,68)+B(48,60)+A(48,57,152,57)+N(100,36,1)+T(100,90,"Pass through the gate")+'<ellipse cx="35" cy="76" rx="9" ry="4" class="pa" opacity=".5"/>'+T(35,90,"inside foot");
+ else if(/Walking/.test(n))s=PLY(30,44,"a","A")+PLY(30,76,"a","B")+A(40,44,175,44,1)+A(40,76,175,76,1)+A(60,50,86,70)+A(100,70,126,50)+N(72,52,1)+N(114,52,2)+T(100,106,"Pass while walking");
+ else if(/Lofted/.test(n))s=PLY(18,60,"a","A")+PLY(182,60,"a","B")+[80,100,120].map(x=>C(x,60)).join("")+B(30,58)+QA(30,54,100,-4,176,54)+N(100,10,1)+DM(18,182,106,"15 m");
+ else if(/Chip/.test(n))s=a+b+P(100,64,"b")+'<circle cx="165" cy="60" r="13" class="tg"/>'+QA(45,52,100,-8,160,56)+N(100,10,1)+T(100,86,"Chip over the defender")+dm;
+ else if(/Pass & Turn/.test(n))s=PLY(60,60,"a","A")+PLY(150,60,"a","B")+A(142,54,70,54)+QA(50,50,22,78,56,80)+A(70,68,142,68)+N(106,45,1)+N(28,66,2)+N(106,80,3)+T(60,36,"back to goal");
+ else if(/Mirror/.test(n))s=PLY(40,36,"a","A")+B(52,36)+PLY(40,76,"a","B")+'<path d="M60 36L84 26L108 46L132 26L156 36" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/><path d="M60 76L84 86L108 66L132 86L156 76" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/><path d="M40 56H175" class="mk2"/>'+T(110,106,"B copies A's moves");
+ else if(/Tackle/.test(n))s=PLY(40,60,"a","A")+B(52,60)+PLY(130,60,"b","D")+A(60,60,116,60)+'<circle cx="120" cy="60" r="16" class="tg"/>'+T(120,90,"block tackle")+N(88,50,1)+T(40,86,"half speed, then full");
+ else if(/Touch & Sprint/.test(n))s=PLY(22,70,"a","A")+PLY(66,30,"a","B")+B(34,68)+A(30,64,60,36)+C(172,70)+'<path d="M160 56V84" class="mk2"/>'+A(32,78,152,78,1)+N(44,46,1)+N(100,86,2)+T(168,50,"finish","tx");
+ else if(/Through-Ball/.test(n))s=PLY(30,76,"a","A")+PLY(62,34,"a","B")+PLY(110,38,"b","D")+PLY(110,74,"b","D")+B(42,72)+A(46,70,162,56)+A(72,34,160,50,1)+N(100,62,1)+N(120,28,2)+T(110,98,"Play it through the gap");
+ else if(/Quick-Fire/.test(n))s=PLY(40,60,"a","A")+PLY(160,60,"a","B")+[44,54,64,74].map((y,i)=>A(i%2?150:50,y,i%2?50:150,y,i%2)).join("")+ST(100,18,"60 s");
+ else s=PLY(60,60,"a","A")+B(72,60)+PLY(160,84,"a","B")+A(70,64,152,80)+A(54,54,28,26,1)+T(26,18,"look here")+N(116,64,1)+T(110,100,"Look one way, pass another");
+ return sv2(s)},
+tri:n=>{const c=TR.map(a=>C(a[0]+13,a[1]+3)).join(""),pp=plr(TR,"a","ABC");let m;
+ if(/Two-Ball/.test(n))return sv2(c+pp+lp2(TR)+TR.map((a,i)=>{const q=TR[(i+2)%3];return ar([a[0]+7,a[1]+6],[q[0]+7,q[1]+6],1)}).join(""));
+ if(/Rotation/.test(n))return sv2(c+pp+lp2(TR)+'<path d="M100 44A12 12 0 1 1 90 62" class="ar" marker-end="url(#ah)"/>'+T(100,76,"rotate"));
+ if(/Rotating/.test(n))return sv2(PLY(40,30,"a","A")+PLY(160,30,"a","B")+PLY(100,76,"a","W")+ar([40,30],[100,76])+ar([100,76],[160,30])+ar([160,30],[40,30],1)+N(60,60,1)+N(140,60,2)+N(100,22,3)+T(100,100,"W plays the wall, then rotate"));
+ if(/Wall Pass/.test(n))return sv2(PLY(40,84,"a","A")+PLY(100,26,"a","B")+PLY(160,84,"a","C")+ar([40,84],[100,26])+ar([100,26],[40,84],1)+A(40,74,150,74,1)+N(62,48,1)+N(100,66,2)+N(100,94,3));
+ if(/Third Man/.test(n))return sv2(PLY(40,88,"a","A")+PLY(100,40,"a","B")+PLY(160,88,"a","C")+B(52,86)+ar([40,88],[100,40])+A(100,52,100,92,0)+A(160,78,160,24,1)+ar([100,40],[160,62])+N(66,58,1)+N(142,40,2)+N(172,52,3)+T(100,106,"C runs onto the layoff"));
+ if(/Gates/.test(n)){const g=[[0,1],[1,2],[2,0]].map(([i,j])=>{const x=(TR[i][0]+TR[j][0])/2,y=(TR[i][1]+TR[j][1])/2;return C(x-6,y-6)+C(x+6,y+6)}).join("");return sv2(g+pp+lp2(TR))}
+ if(/Sprint/.test(n))return sv2(PLY(30,55,"a","A")+PLY(100,55,"a","B")+PLY(170,55,"a","C")+A(40,40,90,40,1)+A(110,40,160,40,1)+A(40,72,90,72)+A(110,72,160,72)+T(65,34,"jog")+T(135,34,"jog")+T(65,86,"sprint")+N(65,62,1)+N(135,62,2));
+ return sv2(c+pp+lp2(TR)+TR.map(a=>A(a[0]+4,a[1]+(a[1]<50?12:-12),a[0]+(a[0]<100?-14:14),a[1]+(a[1]<50?24:-24),1)).join("")+T(100,106,"Pass, then follow your pass"))},
+circle:n=>{const m=n.match(/(\d)v(\d)/),h=/Hot/.test(n),a=m?+m[1]:h?5:3,d=m?+m[2]:h?0:1,r=rg(n,1,30,42),o=R(n,2)*1.2,Rr=RG2(a,r,o),DD=d===1?[[100,55]]:d===2?[[91,55],[109,55]]:d===3?[[100,46],[91,63],[109,63]]:[];
+ return sv2(`<circle cx="100" cy="55" r="${r+8}" class="mk2" stroke-dasharray="3 3"/>`+plr(Rr,"a","ABCDEFGHI".split(""))+plr(DD,"b",DD.map(()=>"D"))+lp2(Rr)+cap(n))},
+square:n=>{const sw=/Switch/.test(n),S=sw?[[26,24],[174,24],[174,86],[26,86]]:SQ,d=/Possession|Switch/.test(n);
+ return sv2(S.map(a=>C(a[0]+(a[0]<100?-12:12),a[1]+(a[1]<55?-4:6))).join("")+plr(S,"a","ABCD")+(d?PLY(90,50,"b","D")+PLY(112,62,"b","D"):"")+lp2(S)+(sw?A(34,30,166,80,1):/Four/.test(n)?B(62,26)+B(138,80)+A(62,34,132,34,1)+A(138,76,66,76,1):A(50,34,50,48,1))+cap(n))},
+goal:n=>{const GL='<rect x="80" y="1" width="40" height="7" class="gl"/>',TG='<rect x="81" y="1" width="9" height="7" class="tg"/><rect x="110" y="1" width="9" height="7" class="tg"/>',gk=PLY(100,12,"b","GK");let s,m="box";
+ if(/^Free Kick Practice/.test(n))s=GL+gk+[84,100,116].map(x=>C(x,42)).join("")+P(90,96)+B(100,94)+QA(98,90,46,45,88,12)+N(58,50,1)+T(150,98,"Over the cone wall");
+ else if(/Free Kick Wall/.test(n))s=GL+gk+plr([[82,42],[94,42],[106,42],[118,42]],"b")+T(150,42,"wall")+P(60,98)+P(76,102)+P(130,98)+B(100,94)+QA(104,90,160,45,114,12)+N(146,60,1)+T(40,86,"takers");
+ else if(/Penalty Practice/.test(n))s=GL+TG+PLY(100,10,"b","GK")+B(100,22)+P(100,40)+A(97,17,86,10)+A(103,17,114,10,1)+N(80,22,1)+N(121,22,2)+T(150,40,"Score 10 penalties");
+ else if(/Shootout/.test(n))s=GL+TG+PLY(100,10,"b","GK")+B(100,22)+P(100,40)+A(97,17,86,10)+[[40,96],[60,96],[80,96]].map(p=>P(p[0],p[1])).join("")+T(60,84,"next up")+T(150,60,"5 each");
+ else if(/Shooting Targets/.test(n))s=GL+TG+N(85,16,1)+N(115,16,2)+P(100,92)+B(100,82)+A(98,76,86,18)+A(102,76,114,18,1)+C(60,92)+C(140,92)+T(150,70,"16 m");
+ else if(/Near-Post/.test(n))s=GL+gk+C(182,92)+P(158,72)+B(148,70)+'<path d="M178 90L162 76" class="ar" stroke-dasharray="4 3"/>'+A(142,66,86,10)+N(120,34,1)+T(150,100,"Shoot near post");
+ else if(/Curve/.test(n))s=GL+gk+C(82,50)+P(60,92)+B(68,86)+QA(66,84,50,38,114,10)+N(52,56,1)+T(150,96,"Bend it round the cone");
+ else if(/Top Corner/.test(n))s=GL+TG+P(100,92)+[90,100,110].map(x=>B(x,78)).join("")+QA(96,74,70,40,84,10)+QA(104,74,130,40,116,10,1)+T(100,106,"Power, top corners");
+ else if(/Volley Service/.test(n))s=GL+gk+PLY(30,46,"a","S")+P(100,56)+QA(38,40,70,6,98,52,1)+A(100,50,100,14)+N(70,16,1)+N(112,34,2)+T(150,96,"Serve from the side");
+ else if(/Lay-Off/.test(n))s=GL+gk+PLY(100,94,"a","A")+PLY(100,60,"a","T")+PLY(150,74,"a","A")+A(100,86,100,68)+A(104,60,142,70)+A(146,66,112,10)+N(96,76,1)+N(126,56,2)+N(134,36,3);
+ else if(/Keeper Training/.test(n))s=GL+gk+P(46,72)+P(100,94)+P(154,72)+B(58,70)+A(54,64,84,12)+A(100,86,100,22)+A(146,64,116,12)+N(66,40,1)+N(112,60,2)+N(140,40,3)+T(46,92,"rotate");
+ else if(/Goalie/.test(n))s=GL+gk+[[30,70],[56,86],[100,96],[144,86],[170,70]].map(p=>P(p[0],p[1])+A(p[0],p[1]-8,100+(p[0]-100)*.3,16,1)).join("")+T(100,50,"last one standing");
+ else if(/Wide/.test(n))s=GL+gk+PLY(176,62,"a","A")+B(166,62)+PLY(146,46,"b","D")+QA(160,58,140,70,116,14)+N(138,74,1)+T(150,98,"Start wide");
+ else if(/Finishing/.test(n))s=GL+gk+PLY(100,92,"a","A")+B(100,82)+PLY(100,56,"b","D")+QA(106,84,150,56,114,22)+N(142,48,1)+ST(26,60,"6 s");
+ else if(/Duel/.test(n)){s=GL+gk+PLY(100,92,"a","A")+B(100,82)+PLY(100,56,"b","D")+QA(106,84,150,56,114,22)+N(142,48,1)+'<rect x="80" y="102" width="40" height="6" class="gl"/>'+T(150,98,"swap roles")}
+ else s=GL+'<rect x="80" y="1" width="40" height="7" class="tg"/>'+P(100,94)+B(100,84)+T(100,36,"bar")+A(100,78,100,12)+C(60,94)+T(150,94,"first to 3")+T(100,60,"18 m");
+ return sv2(s,m)},
+relay:n=>{const L='<path d="M30 20V92M175 20V92" class="mk2"/>'+T(30,14,"START","tx")+T(175,14,"FINISH","tx");let s;
+ if(/Gates/.test(n))s=L+PLY(18,34,"a","A")+PLY(18,76,"b","B")+[70,105,140].map(x=>C(x,28)+C(x,42)+C(x,70)+C(x,84)).join("")+A(30,35,170,35,1)+A(30,77,170,77,1)+N(52,24,1)+N(52,66,1);
+ else if(/Tag/.test(n)){s='<rect x="40" y="14" width="120" height="82" class="mk2"/>'+[0,1,2,3,4,5].map(i=>{const x=56+R(n,i)*88,y=28+R(n,i+9)*54;return P(x,y)+B(x+8,y+3)}).join("")+PLY(100,56,"b","T")+A(108,56,130,40,1)+T(100,106,"")+""}
+ else if(/Pass Relay/.test(n))s=[30,75,120,165].map((x,i)=>PLY(x,40,"a","ABCD"[i])).join("")+[0,1,2].map(i=>ar([30+i*45,40],[75+i*45,40])+N(52+i*45,30,i+1)).join("")+'<path d="M165 54Q100 100 30 54" class="ar" stroke-dasharray="4 3" marker-end="url(#ah)"/>';
+ else if(/Relay Dribble/.test(n))s=L+PLY(18,34,"a","A")+PLY(18,76,"b","B")+[70,105,140].map(x=>C(x,34)+C(x,76)).join("")+'<path d="M26 34L70 24L105 44L140 24L168 34M26 76L70 66L105 86L140 66L168 76" class="ar" stroke-dasharray="4 3"/>'+A(168,34,174,34)+N(52,22,1)+N(160,48,2);
+ else s=L+PLY(18,34,"a","A")+PLY(18,76,"b","B")+C(105,34)+C(105,76)+C(160,34)+C(160,76)+A(30,34,150,34,1)+A(30,76,150,76,1)+N(70,24,1)+N(70,66,1)+N(132,24,2)+N(132,66,2);
+ return sv2(s+cap(n))},
+cross:n=>{const k=/Corner/.test(n);let s=PLY(100,13,"b","GK")+PLY(106,40,"b","D")+PLY(88,32,"a","A")+PLY(122,30,"a","B"),t="";
+ if(k)s+=PLY(190,14,"a","T")+B(196,5)+QA(186,10,150,-2,114,22)+A(118,52,120,38,1)+N(150,12,1)+N(130,52,2);
+ else if(/Overlap/.test(n))s+=PLY(150,66,"a","W")+PLY(120,86,"a","F")+B(160,64)+A(140,62,124,48,1)+QA(126,92,190,100,186,40,1)+QA(184,36,150,26,112,30)+N(160,22,1)+N(180,82,2);
+ else if(/Headed/.test(n))s+=PLY(186,72,"a","W")+B(174,72)+QA(168,66,150,24,100,26)+A(94,28,94,12)+N(150,22,1)+N(86,44,2)+T(150,100,"Head it at goal");
+ else if(/Wing/.test(n))s+=PLY(186,92,"a","W")+B(174,92)+A(186,84,186,34,1)+QA(184,30,150,20,128,50)+N(194,60,1)+N(150,26,2);
+ else if(/Target/.test(n))s+=PLY(100,54,"a","T")+PLY(100,64,"b","D")+PLY(150,92,"a","W")+A(142,86,108,60)+A(94,58,70,74)+A(66,72,86,14,1)+N(122,76,1)+N(76,60,2)+N(84,36,3);
+ else if(/Race/.test(n))s+=PLY(14,72,"a","W")+PLY(186,72,"a","W")+B(26,72)+B(174,72)+QA(32,66,50,30,92,32)+QA(168,66,150,30,114,32)+N(50,40,1)+N(150,40,1);
+ else if(/Header Volley/.test(n))s+=PLY(14,72,"a","W")+PLY(186,72,"a","W")+QA(24,66,50,24,86,26)+QA(176,66,150,24,114,26)+T(86,50,"H","tx")+T(120,50,"V","tx");
+ else s+=PLY(186,72,"a","W")+B(174,72)+QA(168,66,150,30,112,30)+A(70,64,86,44,1)+A(140,62,124,42,1)+N(150,26,1)+N(68,54,2);
+ return sv2(s+cap(n),"box")},
+game:n=>{const m=n.match(/(\d)v(\d)/),a=Math.min(m?+m[1]:3,5),b=Math.min(m?+m[2]:3,5);let g='<rect x="2" y="39" width="6" height="32" class="gl"/><rect x="192" y="39" width="6" height="32" class="gl"/>';
+ if(/Four Goals/.test(n))g='<rect x="2" y="12" width="6" height="22" class="gl"/><rect x="2" y="76" width="6" height="22" class="gl"/><rect x="192" y="12" width="6" height="22" class="gl"/><rect x="192" y="76" width="6" height="22" class="gl"/>';
+ if(/End-Zone/.test(n))g='<rect x="164" y="1" width="35" height="108" class="ez"/>'+T(181,56,"end zone");
+ if(/Knockout/.test(n))return sv2('<g class="mk2">'+[18,42,66,90].map(y=>`<rect x="20" y="${y-6}" width="36" height="12" rx="3"/><path d="M56 ${y}H70"/>`).join("")+'<path d="M70 18V42M70 66V90M70 30H90M70 78H90"/><rect x="90" y="24" width="36" height="12" rx="3"/><rect x="90" y="72" width="36" height="12" rx="3"/><path d="M126 30H140M126 78H140M140 30V78M140 54H154"/><rect x="154" y="48" width="30" height="12" rx="3"/></g>'+T(38,21,"3v3","tx")+T(38,45,"3v3","tx")+T(38,69,"3v3","tx")+T(38,93,"3v3","tx")+T(169,58,"final","tx")+cap(n));
+ const A_=ys(a).map((y,i)=>[i%2?82:56,y]),B_=ys(b).map((y,i)=>[i%2?118:144,y]),p1=A_[0],p2=A_[1]||A_[0];
+ return sv2(g+plr(A_,"a",A_.map((_,i)=>i+1))+plr(B_,"b","")+B(p1[0]+10,p1[1]+2)+(a>1?ar(p1,p2)+N((p1[0]+p2[0])/2+9,(p1[1]+p2[1])/2-4,1)+ar(p2,[168,p2[1]],1)+N((p2[0]+168)/2,p2[1]-8,2):"")+(cap(n)||T(100,106,"Attack direction \u2192")),"half")},
+juggle:n=>{let s;
+ if(/Toe/.test(n))s='<ellipse cx="74" cy="64" rx="11" ry="6" class="pa" opacity=".55"/><ellipse cx="126" cy="64" rx="11" ry="6" class="pa" opacity=".55"/>'+B(100,55)+A(86,62,94,58)+A(114,62,106,58,1)+T(74,80,"L","tx")+T(126,80,"R","tx")+N(100,38,1)+ST(160,24,"30 s");
+ else if(/Rolls/.test(n))s='<ellipse cx="100" cy="46" rx="14" ry="6" class="pa" opacity=".55"/>'+B(100,58)+A(100,70,66,70)+A(100,76,134,76,1)+T(60,84,"L","tx")+T(140,90,"R","tx")+N(100,30,1)+T(100,104,"Roll with the sole");
+ else if(/Inside-Outside/.test(n))s=B(100,55)+'<ellipse cx="70" cy="55" rx="9" ry="14" class="pa" opacity=".55"/>'+A(70,40,92,52)+A(92,64,70,76,1)+T(54,92,"in / out")+N(80,30,1)+N(80,82,2)+T(140,60,"4 \u00d7 40","tx");
+ else if(/Ladder/.test(n))s=[0,1,2,3,4].map(i=>`<rect x="${50+i*24}" y="${90-i*14}" width="16" height="${i*14+6}" class="tg"/>`+T(58+i*24,84-i*14,[5,10,20,30,50][i],"tx")).join("")+P(24,84)+B(24,66);
+ else if(/Thigh/.test(n))s=P(100,84)+'<rect x="86" y="68" width="28" height="12" class="tg"/>'+T(150,70,"thigh")+B(100,24)+A(100,64,100,34)+A(112,30,112,62,1)+N(86,44,1)+N(124,44,2);
+ else if(/Chest/.test(n))s=P(100,84)+'<rect x="88" y="62" width="24" height="10" class="tg"/>'+T(66,62,"chest")+QA(40,30,70,-2,98,56,1)+B(100,52)+A(104,66,158,36)+N(60,18,1)+N(120,54,2)+T(150,100,"toss, control, volley");
+ else if(/Double/.test(n))s=PLY(100,84,"a","")+[[72,46],[72,62],[128,46],[128,62]].map((p,i)=>B(p[0],p[1])+N(p[0]-12,p[1],i+1)).join("")+T(72,100,"L","tx")+T(128,100,"R","tx")+T(100,24,"2 touches per foot");
+ else s='<circle cx="100" cy="52" r="26" class="tg"/>'+T(100,58,"50","nt").replace('class="nt"','class="tx" style="font-size:22px"')+P(40,84)+B(40,66)+A(40,60,40,30,1)+T(100,102,"Reach 50 in a row");
+ return sv2(s)}
+});
+
 const $=id=>document.getElementById(id);
 let S={name:"",points:0,drills:0,daily:"",players:2,diff:0,id:null,streak:0,best:0,favs:[],showFav:false,badges:[],hardN:0,per:{},avatar:"⚽"};
 try{const r=localStorage.getItem("pd");if(r)Object.assign(S,JSON.parse(r))}catch(e){}
@@ -268,7 +402,7 @@ function renderDrills(){$("n").textContent=S.players;
   const fv=S.favs.includes(d[0]);const st=document.createElement("button");st.className="star";st.textContent=fv?"★":"☆";st.setAttribute("aria-label",fv?"Remove from saved":"Save drill");
   st.onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==d[0]):S.favs.concat(d[0]);save();chk();if(S.showFav){cur=cur.filter(x=>S.favs.includes(x[0]));done=new Set()}renderDrills()};
   rt.append(lv,b,st);r.append(h,rt);
-  const g=document.createElement("div");g.innerHTML=DG[d[5]]();
+  const g=document.createElement("div");g.innerHTML=DG[d[5]](d[0]);
   const p=document.createElement("p");p.textContent=S.showFav?d[1]+" ("+(d[2]===d[3]?d[2]:d[2]+"–"+d[3])+" players)":d[1];
   const btn=document.createElement("button");btn.className="btn";
   btn.disabled=done.has(i);btn.textContent=done.has(i)?"Done ✓":"Mark done";
@@ -373,7 +507,7 @@ $("savename").onclick=()=>{const v=$("name").value.trim();if(!v)return;S.name=v;
 }catch(e){}})();
 
 if(typeof claude==="undefined"){if(S.name)show();else{$("gmsg").textContent="Create your player profile to start. Your progress is saved on this device.";$("gform").hidden=false}}
-setTimeout(()=>{if($("app").hidden&&$("gform").hidden&&$("gmsg").textContent.startsWith("Loading"))$("gmsg").textContent="Couldn't verify your account. Sign in to Claude, then reopen this page to play."},8000);
+setTimeout(()=>{if($("app").hidden&&$("gform").hidden&&$("gmsg").textContent.startsWith("Loading")){if(S.name)show();else{$("gmsg").textContent="Create a player profile to start. You're playing as a guest, so your progress is saved on this device.";$("gform").hidden=false}}},6000);
 </script>
 </body>
 </html>
