@@ -45,13 +45,23 @@ input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);ba
 .star{background:none;border:0;font-size:22px;cursor:pointer;color:var(--gold);padding:0 2px;line-height:1}
 nav button{font-size:14px;padding:10px 2px}
 #bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bd{text-align:center;margin:0}.bd p{margin:4px 0 8px;font-size:13px}.bi{font-size:34px}.lock{opacity:.55}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-t);padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:5;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-t);padding:10px 16px;border-radius:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:2000;max-width:90%;text-align:center}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.st{display:flex;flex-direction:column}.st strong{font-size:18px}.st small{color:var(--mute);font-size:12px}
 .gr0{fill:var(--accent);opacity:.1}.gr1{fill:var(--accent);opacity:.03}.mk{fill:none;stroke:var(--mute);stroke-width:1;opacity:.55}.mk2{fill:none;stroke:var(--mute);stroke-width:1;opacity:.7}.tg{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:3 2}.nm{fill:var(--gold)}.nt{font:700 6.5px system-ui,sans-serif;fill:#1b1b1b;text-anchor:middle;dominant-baseline:central}.pl{font:700 6px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}.pla{fill:var(--accent-t)}.plb{fill:#fff}.tm{font:600 6.5px system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.tx{font:700 6.5px system-ui,sans-serif;fill:var(--text);text-anchor:middle}
 .ez{fill:var(--gold);opacity:.15}
+.fi{cursor:pointer}.fimg{width:100%;height:190px;object-fit:cover;border-radius:10px;background:var(--bg);margin:8px 0;display:block}
+.rv{border-top:1px solid var(--line);padding:8px 0}.rv p{margin:4px 0}.stars button{background:none;border:0;font-size:28px;color:var(--gold);cursor:pointer;padding:0 2px}
+textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin:8px 0}
+#lmap{position:relative;z-index:0;height:300px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+.mkr{font-size:18px;text-align:center;line-height:26px;background:var(--card);border-radius:50%;border:2px solid var(--accent)}
 .key{font-size:12px;color:var(--mute);text-align:center;margin:0 0 10px}
 [hidden]{display:none!important}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cp"><rect x="1" y="1" width="198" height="108" rx="8"/></clipPath><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#888"/></marker></defs></svg>
@@ -59,16 +69,23 @@ nav button{font-size:14px;padding:10px 2px}
 <section id="gate" class="card" style="margin-top:40px;text-align:center">
  <div style="font-size:42px">⚽</div><h2 style="margin:6px 0">Pitch Drills</h2>
  <p id="gmsg" style="margin:0 0 12px;color:var(--mute)">Loading your account…</p>
+ <div id="aform" hidden>
+  <input id="aem" type="email" placeholder="Email (like you@gmail.com)" autocomplete="email">
+  <input id="apw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+  <input id="apw2" type="password" placeholder="Confirm password" autocomplete="new-password" hidden>
+  <button class="btn" id="abtn" style="width:100%">Log in</button>
+  <p class="note" style="margin-top:10px"><a href="#" id="aswap" style="color:var(--accent)">New here? Create an account</a> &middot; <a href="#" id="aforgot" style="color:var(--accent)">Forgot password?</a></p>
+ </div>
  <div id="gform" hidden>
   <input id="gname" maxlength="20" placeholder="Player name">
-  <p class="lbl">Pick your icon</p>
+  <p class="lbl">Choose a player name and icon</p>
   <div class="chips" id="gav"></div>
   <button class="btn" id="gbtn" style="width:100%">Create account &amp; play</button>
  </div>
 </section>
 <div id="app" hidden>
 <header><h1>⚽ Pitch Drills</h1><div class="pts"><span id="pts">0</span> pts</div></header>
-<nav id="nav"><button data-t="drills" class="on">Drills</button><button data-t="daily">Daily</button><button data-t="badges">Badges</button><button data-t="board">Board</button></nav>
+<nav id="nav"><button data-t="drills" class="on">Drills</button><button data-t="daily">Daily</button><button data-t="badges">Badges</button><button data-t="board">Board</button><button data-t="mapx">Map</button></nav>
 
 <section id="drills">
   <p class="lbl">How many people are you with?</p>
@@ -91,8 +108,18 @@ nav button{font-size:14px;padding:10px 2px}
   <div id="bgrid"></div>
 </section>
 
+<section id="mapx" hidden>
+  <div class="row" style="margin-bottom:8px"><input id="loc" placeholder="Search a city or ZIP" style="margin:0"><button class="btn" id="locgo">Search</button></div>
+  <button class="btn ghost" id="near" style="width:100%;margin-bottom:8px">📍 Use my location</button>
+  <div id="lmap"></div>
+  <p class="note" id="mnote"></p>
+  <div class="card" id="fdet" hidden></div>
+  <div id="flist"></div>
+  <p class="note">Map and field data from OpenStreetMap contributors.</p>
+</section>
+
 <section id="board" hidden>
-  <div class="card"><strong>Your player name</strong><input id="name" maxlength="20" placeholder="e.g. Maya"><button class="btn" id="savename">Save</button></div>
+  <div class="card"><strong>Your player name</strong><input id="name" maxlength="20" placeholder="e.g. Maya"><button class="btn" id="savename">Save</button> <button class="btn ghost" id="logout" hidden>Log out</button></div>
   <div class="chips" id="lbchips"><button data-p="w">Week</button><button data-p="m">Month</button><button data-p="y">Year</button><button data-p="a">All time</button></div>
   <div class="card"><strong>Your stats</strong><div class="sg" id="mystats"></div></div>
   <div class="card" id="lb">Loading…</div>
@@ -379,8 +406,8 @@ const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Strin
 const today=()=>ds(new Date());
 let db=null,done=new Set(),cur=[];
 
-function tab(t){for(const s of["drills","daily","badges","board"])$(s).hidden=s!==t;
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="badges")renderBadges();if(t==="board")renderBoard()}
+function tab(t){for(const s of["drills","daily","badges","board","mapx"])$(s).hidden=s!==t;
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="badges")renderBadges();if(t==="mapx")openMap();if(t==="board")renderBoard()}
 $("nav").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
 
 function pick(){const n=S.players;
@@ -506,8 +533,105 @@ $("savename").onclick=()=>{const v=$("name").value.trim();if(!v)return;S.name=v;
   sync();if(!$("board").hidden)renderBoard()}
 }catch(e){}})();
 
-if(typeof claude==="undefined"){if(S.name)show();else{$("gmsg").textContent="Create your player profile to start. Your progress is saved on this device.";$("gform").hidden=false}}
-setTimeout(()=>{if($("app").hidden&&$("gform").hidden&&$("gmsg").textContent.startsWith("Loading")){if(S.name)show();else{$("gmsg").textContent="Create a player profile to start. You're playing as a guest, so your progress is saved on this device.";$("gform").hidden=false}}},6000);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let mp=null,mk=null,me=null,FS=[],SEL=null,rate=0,photoData="";
+const US=(navigator.language||"").startsWith("en-US");
+const dist=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,k=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(k))};
+const fmt=k=>US?(k*.621).toFixed(1)+" mi":k.toFixed(1)+" km";
+const tagline=f=>{const t=f.tags;return[t.surface,t.lit==="yes"?"lit at night":"",t.access==="private"?"private":"",t.fee==="yes"?"fee":""].filter(Boolean).join(" \u00b7 ")||"Soccer field"};
+function openMap(){
+ if(!window.L){$("mnote").textContent="The map couldn't load. Check your connection and reload.";return}
+ if(!mp){mp=L.map("lmap").setView([39.8,-98.6],4);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(mp);mk=L.layerGroup().addTo(mp);
+  if(navigator.geolocation)locate();else $("mnote").textContent="Search a city or ZIP to find fields."}
+ setTimeout(()=>mp.invalidateSize(),60)}
+function locate(){$("mnote").textContent="Finding your location\u2026";navigator.geolocation.getCurrentPosition(p=>goTo(p.coords.latitude,p.coords.longitude,true),()=>{$("mnote").textContent="Couldn't get your location. Search a city or ZIP instead."},{timeout:10000})}
+async function goTo(lat,lon,you){mp.setView([lat,lon],13);if(me){me.remove();me=null}if(you)me=L.circleMarker([lat,lon],{radius:8,color:"#1f9d55",fillOpacity:.9}).addTo(mp);await loadFields(lat,lon)}
+async function loadFields(lat,lon){$("mnote").textContent="Looking for soccer fields\u2026";mk.clearLayers();$("flist").textContent="";$("fdet").hidden=true;
+ try{const q='[out:json][timeout:25];nwr["leisure"="pitch"]["sport"~"soccer|football"](around:6000,'+lat+','+lon+');out center tags 80;';
+  const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});
+  const j=await r.json();
+  FS=j.elements.map(e=>{const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon;return{id:e.type[0]+e.id,lat:la,lon:lo,tags:e.tags||{},d:dist(lat,lon,la,lo)}}).filter(f=>f.lat!=null).sort((a,b)=>a.d-b.d).slice(0,40);
+  FS.forEach((f,i)=>{f.name=f.tags.name||"Soccer field "+(i+1)});
+  $("mnote").textContent=FS.length?FS.length+" soccer fields within 6 km. Tap one for photos and reviews.":"No mapped soccer fields found here. Try a larger nearby city. (Data comes from OpenStreetMap.)";
+  FS.forEach(f=>{L.marker([f.lat,f.lon],{icon:L.divIcon({html:"\u26bd",className:"mkr",iconSize:[26,26]})}).addTo(mk).on("click",()=>openField(f));
+   const c=el("div","card fi"),r=el("div","row");r.append(el("h3",0,f.name),el("span","badge",fmt(f.d)));
+   c.append(r,el("p",0,tagline(f)));c.onclick=()=>openField(f);$("flist").append(c)});
+ }catch(e){$("mnote").textContent="Couldn't load fields right now. Try again in a minute."}}
+async function fieldPhoto(f){const t=f.tags;
+ if(t.image&&/^https:/.test(t.image))return{src:t.image,credit:"Photo from OpenStreetMap data"};
+ if(t.wikimedia_commons&&/^File:/.test(t.wikimedia_commons))return{src:"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(t.wikimedia_commons.slice(5))+"?width=700",credit:"Photo from Wikimedia Commons"};
+ try{const r=await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoordinates="+f.lat+"|"+f.lon+"&ggsradius=150&ggsnamespace=6&ggslimit=5&prop=imageinfo&iiprop=url&iiurlwidth=700");const j=await r.json();
+  for(const p of Object.values((j.query&&j.query.pages)||{})){const i=p.imageinfo&&p.imageinfo[0];if(i&&i.thumburl)return{src:i.thumburl,credit:"Nearby photo from Wikimedia Commons (may not show this exact field)"}}}catch(e){}
+ return null}
+async function getRevs(f){
+ if(db&&S.id){try{const s=await db.collection("reviews").where("f","==",f.id).get();return s.docs.map(d=>d.data()).sort((a,b)=>b.ts-a.ts)}catch(e){return[]}}
+ try{return JSON.parse(localStorage.getItem("pdrev")||"{}")[f.id]||[]}catch(e){return[]}}
+async function saveRev(f,rev){
+ if(db&&S.id){await db.doc("reviews/"+f.id+"_"+S.id).set(rev);return}
+ let a={};try{a=JSON.parse(localStorage.getItem("pdrev")||"{}")}catch(e){}a[f.id]=[rev];localStorage.setItem("pdrev",JSON.stringify(a))}
+function shrink(file){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=Math.min(640,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.7,d=c.toDataURL("image/jpeg",q);while(d.length>180000&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q)}URL.revokeObjectURL(u);res(d)};im.onerror=()=>res("");im.src=u})}
+const okPhoto=p=>/^data:image\/jpeg;base64,/.test(p||"");
+function paintRevs(rl,sm,revs){rl.textContent="";const n=revs.length,avg=n?revs.reduce((a,r)=>a+(r.rating|0),0)/n:0;
+ sm.textContent=n?"\u2605 "+avg.toFixed(1)+" \u00b7 "+n+" review"+(n>1?"s":""):"No reviews yet. Be the first!";
+ revs.slice(0,20).forEach(r=>{const d=el("div","rv");d.append(el("strong",0,(r.avatar||"")+" "+(r.name||"Player")+"  "+"\u2605".repeat(Math.max(0,Math.min(5,r.rating|0)))));
+  if(r.text)d.append(el("p",0,r.text));
+  if(okPhoto(r.photo)){const im=el("img","fimg");im.src=r.photo;im.alt="Photo from "+(r.name||"a player");im.style.height="140px";d.append(im)}
+  rl.append(d)})}
+function buildForm(fm,f,mine){fm.textContent="";rate=mine?mine.rating|0:0;photoData="";
+ fm.append(el("strong",0,mine?"Update your review":"Write a review"));
+ const st=el("div","stars"),bs=[1,2,3,4,5].map(n=>{const b=el("button",0,"\u2606");b.type="button";b.onclick=()=>{rate=n;paint()};st.append(b);return b});
+ const paint=()=>bs.forEach((b,i)=>{b.textContent=i<rate?"\u2605":"\u2606"});paint();
+ const ta=document.createElement("textarea");ta.maxLength=500;ta.placeholder="How's the grass, lighting, goals, crowd?";ta.value=mine?mine.text||"":"";
+ const pv=el("p","note","Add a photo of the field (optional)"),fi=document.createElement("input");fi.type="file";fi.accept="image/*";
+ fi.onchange=async()=>{if(fi.files[0]){photoData=await shrink(fi.files[0]);pv.textContent=photoData?"Photo ready \u2713":"Couldn't read that photo"}};
+ const go=el("button","btn",mine?"Update review":"Post review"),er=el("p","note","");
+ go.onclick=async()=>{if(!rate){er.textContent="Tap a star rating first.";return}go.disabled=true;
+  const rev={f:f.id,uid:S.id||"local",name:S.name||"Player",avatar:S.avatar||"\u26bd",rating:rate,text:ta.value.trim().slice(0,500),photo:photoData||(mine&&mine.photo)||"",ts:Date.now()};
+  try{await saveRev(f,rev);openField(f)}catch(e){er.textContent="Couldn't post. Check your connection and that you're logged in.";go.disabled=false}};
+ fm.append(st,ta,fi,pv,go,er);
+ if(!db)fm.append(el("p","note","Reviews are saved on this device only until accounts are turned on."))}
+async function openField(f){SEL=f;const b=$("fdet");b.hidden=false;b.textContent="";mp.setView([f.lat,f.lon],16);
+ const h=el("div","row"),cl=el("button","btn ghost","Close");cl.onclick=()=>{b.hidden=true};h.append(el("h3",0,f.name),cl);
+ const pi=el("img","fimg");pi.alt="Photo of "+f.name;pi.hidden=true;const cr=el("p","note","Looking for a photo\u2026");
+ const dir=el("a","btn","Directions");dir.href="https://www.google.com/maps/dir/?api=1&destination="+f.lat+","+f.lon;dir.target="_blank";dir.rel="noopener";dir.style.cssText="display:inline-block;text-decoration:none;margin:6px 0";
+ const sm=el("p","badge"),rl=el("div"),fm=el("div");
+ b.append(h,pi,cr,el("p",0,tagline(f)+" \u00b7 "+fmt(f.d)),dir,sm,rl,fm);b.scrollIntoView({behavior:"smooth",block:"nearest"});
+ const revs=await getRevs(f);if(SEL!==f)return;
+ const mine=revs.find(r=>r.uid===(S.id||"local")),up=revs.find(r=>okPhoto(r.photo));
+ paintRevs(rl,sm,revs);buildForm(fm,f,mine);
+ const ph=up?{src:up.photo,credit:"Photo from a player review"}:await fieldPhoto(f);if(SEL!==f)return;
+ if(ph){pi.src=ph.src;pi.hidden=false;pi.onerror=()=>{pi.hidden=true};cr.textContent=ph.credit}else cr.textContent="No photo yet. Add one with your review!"}
+$("locgo").onclick=async()=>{const q=$("loc").value.trim();if(!q||!mp)return;$("mnote").textContent="Searching\u2026";
+ try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q)),j=await r.json();if(!j[0]){$("mnote").textContent="Couldn't find that place.";return}goTo(+j[0].lat,+j[0].lon,false)}catch(e){$("mnote").textContent="Search failed. Try again."}};
+$("near").onclick=()=>{if(mp&&navigator.geolocation)locate()};
+const FB={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT_ID.firebaseapp.com",projectId:"PASTE_PROJECT_ID",appId:"PASTE_APP_ID"};
+const ONLY_GMAIL=false;
+const DEF={name:"",points:0,drills:0,daily:"",players:2,diff:0,id:null,streak:0,best:0,favs:[],showFav:false,badges:[],hardN:0,per:{},avatar:"\u26bd"};
+let mode="in",fauth=null,lbOn=false;
+const msg=t=>{$("gmsg").textContent=t};
+const EM={"auth/email-already-in-use":"That email already has an account. Try logging in.","auth/invalid-email":"That doesn't look like a valid email.","auth/weak-password":"Password must be at least 6 characters.","auth/invalid-credential":"Wrong email or password.","auth/user-not-found":"No account with that email.","auth/wrong-password":"Wrong email or password.","auth/too-many-requests":"Too many tries. Wait a minute and try again.","auth/network-request-failed":"Network problem. Check your connection.","auth/operation-not-allowed":"Email sign-in isn't turned on yet in Firebase."};
+function setMode(m){mode=m;$("apw2").hidden=m!=="up";$("abtn").textContent=m==="up"?"Create account":"Log in";$("aswap").textContent=m==="up"?"Have an account? Log in":"New here? Create an account";$("apw").autocomplete=m==="up"?"new-password":"current-password";msg(m==="up"?"Create your account with your email and a password.":"Log in with your email and password.")}
+if(FB.apiKey.startsWith("PASTE")||typeof firebase==="undefined"){
+ if(S.name)show();else{msg("Create your player profile to start. Your progress is saved on this device.");$("gform").hidden=false}
+}else{
+ firebase.initializeApp(FB);fauth=firebase.auth();db=firebase.firestore();$("logout").hidden=false;
+ $("aswap").onclick=e=>{e.preventDefault();setMode(mode==="in"?"up":"in")};
+ $("aforgot").onclick=async e=>{e.preventDefault();const em=$("aem").value.trim();if(!em){msg("Type your email first, then tap Forgot password.");return}try{await fauth.sendPasswordResetEmail(em);msg("Password reset email sent. Check your inbox.")}catch(x){msg(EM[x.code]||"Couldn't send the reset email.")}};
+ $("abtn").onclick=async()=>{const em=$("aem").value.trim(),pw=$("apw").value;
+  if(!em||!pw){msg("Enter your email and password.");return}
+  if(ONLY_GMAIL&&!/@gmail\.com$/i.test(em)){msg("Please use a Gmail address.");return}
+  if(mode==="up"&&pw!==$("apw2").value){msg("Passwords don't match.");return}
+  $("abtn").disabled=true;
+  try{if(mode==="up")await fauth.createUserWithEmailAndPassword(em,pw);else await fauth.signInWithEmailAndPassword(em,pw)}catch(x){msg(EM[x.code]||"Something went wrong. Try again.")}
+  $("abtn").disabled=false};
+ $("logout").onclick=async()=>{try{await fauth.signOut()}catch(e){}location.reload()};
+ fauth.onAuthStateChanged(async u=>{
+  if(u){if(S.uid&&S.uid!==u.uid){S=Object.assign({},DEF,{players:S.players})}S.uid=u.uid;S.id=u.uid;save();
+   $("aform").hidden=true;msg("Loading your account\u2026");await login();
+   if(!lbOn){lbOn=true;db.collection("leaderboard").onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));if(!$("board").hidden)renderBoard()},()=>{})}
+  }else{acct=false;$("app").hidden=true;$("gate").hidden=false;$("gform").hidden=true;$("aform").hidden=false;setMode("in")}
+ });
+}
 </script>
 </body>
 </html>
